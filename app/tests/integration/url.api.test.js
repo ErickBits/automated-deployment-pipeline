@@ -75,7 +75,7 @@ describe('POST /api/urls', () => {
 
 describe('GET /:code (redirect)', () => {
   it('redirects to the original URL', async () => {
-    const created = await request(app)
+    await request(app)
       .post('/api/urls')
       .send({ originalUrl: 'https://www.example.com', customCode: 'redir' });
 
@@ -172,5 +172,32 @@ describe('GET /health', () => {
   it('GET /health/ready returns ready when DB is connected', async () => {
     const res = await request(app).get('/health/ready');
     expect(res.status).toBe(200);
+  });
+});
+
+describe('GET /metrics', () => {
+  it('returns Prometheus metrics in text format', async () => {
+    const res = await request(app).get('/metrics');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/text\/plain/);
+    expect(res.text).toContain('http_requests_total');
+  });
+});
+
+describe('Error handler middleware', () => {
+  it('returns 500 when a route throws an unhandled error', async () => {
+    const mongoose = require('mongoose');
+    const Url = require('../../src/models/Url');
+    const originalFind = Url.find;
+
+    Url.find = jest.fn().mockImplementation(() => {
+      throw new Error('Unexpected failure');
+    });
+
+    const res = await request(app).get('/api/urls');
+    expect(res.status).toBe(500);
+    expect(res.body.error).toBeDefined();
+
+    Url.find = originalFind;
   });
 });
