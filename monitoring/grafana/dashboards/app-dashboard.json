@@ -1,0 +1,96 @@
+{
+  "title": "URL Shortener - Application Metrics",
+  "uid": "url-shortener-app",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Requests",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{
+        "expr": "sum(http_requests_total)",
+        "legendFormat": "Total"
+      }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "URLs Created",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{
+        "expr": "urls_created_total",
+        "legendFormat": "URLs Created"
+      }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Redirects",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{
+        "expr": "url_redirects_total",
+        "legendFormat": "Redirects"
+      }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Error Rate (5xx)",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [{
+        "expr": "sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) * 100",
+        "legendFormat": "Error %"
+      }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Request Rate (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [{
+        "expr": "sum(rate(http_requests_total[1m])) by (status_code)",
+        "legendFormat": "{{status_code}}"
+      }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "P95 Response Time (ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{
+        "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, route)) * 1000",
+        "legendFormat": "{{route}}"
+      }]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Node.js Memory Usage (MB)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [{
+        "expr": "nodejs_heap_size_used_bytes / 1024 / 1024",
+        "legendFormat": "Heap Used"
+      }, {
+        "expr": "nodejs_heap_size_total_bytes / 1024 / 1024",
+        "legendFormat": "Heap Total"
+      }]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Active Handles & Requests",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [{
+        "expr": "nodejs_active_handles_total",
+        "legendFormat": "Active Handles"
+      }, {
+        "expr": "nodejs_active_requests_total",
+        "legendFormat": "Active Requests"
+      }]
+    }
+  ]
+}
